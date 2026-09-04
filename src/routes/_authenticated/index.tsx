@@ -55,12 +55,26 @@ function HomePage() {
 
   async function loadData() {
     const today = new Date().toISOString().slice(0, 10);
+    // Paciente na lixeira (deleted_at) não conta em lugar nenhum daqui: a lista
+    // de pacientes já o escondia, e a home dizendo "3" com 1 na tela era o
+    // mesmo dado contado de duas formas. O !inner é o que faz o filtro de
+    // deleted_at valer para a avaliação — sem ele o join é externo e a
+    // avaliação do paciente apagado volta do mesmo jeito.
     const [{ count: pCount }, { count: aCount }, { data: pendData }] = await Promise.all([
-      supabase.from("patients").select("*", { count: "exact", head: true }),
-      supabase.from("assessments").select("*", { count: "exact", head: true }),
+      supabase
+        .from("patients")
+        .select("*", { count: "exact", head: true })
+        .is("deleted_at", null),
       supabase
         .from("assessments")
-        .select("id, day, scheduled_date, questionnaire_type, token, patient_id, patients(name)")
+        .select("id, patients!inner(deleted_at)", { count: "exact", head: true })
+        .is("patients.deleted_at", null),
+      supabase
+        .from("assessments")
+        .select(
+          "id, day, scheduled_date, questionnaire_type, token, patient_id, patients!inner(name, deleted_at)",
+        )
+        .is("patients.deleted_at", null)
         .lte("scheduled_date", today)
         .is("responded_at", null)
         .order("scheduled_date", { ascending: true })

@@ -1,13 +1,15 @@
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
-import { Activity, BookOpen, LogOut, Users } from "lucide-react";
+import { Activity, BookOpen, LogOut, Stethoscope, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useIsAdmin } from "@/lib/use-admin";
 
 export function ClinicLayout({ children }: { children?: React.ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { isAdmin } = useIsAdmin();
   const [email, setEmail] = useState<string>("");
   const [claiming, setClaiming] = useState(false);
   const [hasLegacy, setHasLegacy] = useState(false);
@@ -61,6 +63,22 @@ export function ClinicLayout({ children }: { children?: React.ReactNode }) {
             >
               <span className="inline-flex items-center gap-2"><Users className="h-4 w-4" />Pacientes</span>
             </Link>
+            {/* Só o admin vê. Quem não é admin e digitar /medicos na barra de
+                endereço chega à página, mas o banco recusa a consulta e ela
+                explica isso — a porta trancada é lá, não aqui. */}
+            {isAdmin && (
+              <Link
+                to="/medicos"
+                className={`rounded-md px-3 py-2 transition-colors ${
+                  isActive("/medicos") ? "bg-primary text-primary-foreground" : "hover:bg-white/10"
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Stethoscope className="h-4 w-4" />
+                  Médicos
+                </span>
+              </Link>
+            )}
             <Link
               to="/manual"
               className={`rounded-md px-3 py-2 transition-colors ${

@@ -135,6 +135,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_medicos: {
+        Args: never
+        Returns: {
+          user_id: string
+          email: string
+          criado_em: string
+          ultimo_acesso: string | null
+          pacientes: number
+          pacientes_na_lixeira: number
+          avaliacoes: number
+          avaliacoes_respondidas: number
+          ultima_atividade: string | null
+          eh_admin: boolean
+        }[]
+      }
       claim_legacy_patients: { Args: never; Returns: number }
       get_assessment_by_token: {
         Args: { _token: string }

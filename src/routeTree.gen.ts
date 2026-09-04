@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as ResponderTokenRouteImport } from './routes/responder.$token'
+import { Route as AuthenticatedMedicosRouteImport } from './routes/_authenticated/medicos'
 import { Route as AuthenticatedManualRouteImport } from './routes/_authenticated/manual'
 import { Route as AuthenticatedPacientesIndexRouteImport } from './routes/_authenticated/pacientes.index'
 import { Route as AuthenticatedPacientesNovoRouteImport } from './routes/_authenticated/pacientes.novo'
@@ -42,6 +43,11 @@ const ResponderTokenRoute = ResponderTokenRouteImport.update({
   id: '/responder/$token',
   path: '/responder/$token',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedMedicosRoute = AuthenticatedMedicosRouteImport.update({
+  id: '/medicos',
+  path: '/medicos',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedManualRoute = AuthenticatedManualRouteImport.update({
   id: '/manual',
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/manual': typeof AuthenticatedManualRoute
+  '/medicos': typeof AuthenticatedMedicosRoute
   '/responder/$token': typeof ResponderTokenRoute
   '/pacientes/$id': typeof AuthenticatedPacientesIdRoute
   '/pacientes/novo': typeof AuthenticatedPacientesNovoRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/manual': typeof AuthenticatedManualRoute
+  '/medicos': typeof AuthenticatedMedicosRoute
   '/responder/$token': typeof ResponderTokenRoute
   '/': typeof AuthenticatedIndexRoute
   '/pacientes/$id': typeof AuthenticatedPacientesIdRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/_authenticated/manual': typeof AuthenticatedManualRoute
+  '/_authenticated/medicos': typeof AuthenticatedMedicosRoute
   '/responder/$token': typeof ResponderTokenRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/pacientes/$id': typeof AuthenticatedPacientesIdRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/nova-senha'
     | '/manual'
+    | '/medicos'
     | '/responder/$token'
     | '/pacientes/$id'
     | '/pacientes/novo'
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/nova-senha'
     | '/manual'
+    | '/medicos'
     | '/responder/$token'
     | '/'
     | '/pacientes/$id'
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/nova-senha'
     | '/_authenticated/manual'
+    | '/_authenticated/medicos'
     | '/responder/$token'
     | '/_authenticated/'
     | '/_authenticated/pacientes/$id'
@@ -177,6 +189,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResponderTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/medicos': {
+      id: '/_authenticated/medicos'
+      path: '/medicos'
+      fullPath: '/medicos'
+      preLoaderRoute: typeof AuthenticatedMedicosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/manual': {
       id: '/_authenticated/manual'
       path: '/manual'
@@ -210,6 +229,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedManualRoute: typeof AuthenticatedManualRoute
+  AuthenticatedMedicosRoute: typeof AuthenticatedMedicosRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedPacientesIdRoute: typeof AuthenticatedPacientesIdRoute
   AuthenticatedPacientesNovoRoute: typeof AuthenticatedPacientesNovoRoute
@@ -218,6 +238,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedManualRoute: AuthenticatedManualRoute,
+  AuthenticatedMedicosRoute: AuthenticatedMedicosRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedPacientesIdRoute: AuthenticatedPacientesIdRoute,
   AuthenticatedPacientesNovoRoute: AuthenticatedPacientesNovoRoute,
