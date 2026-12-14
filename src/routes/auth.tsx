@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -119,19 +118,23 @@ function AuthPage() {
     setModo("entrar");
   }
 
+  // Login com Google direto pelo Supabase. O caminho antigo
+  // (lovable.auth → /~oauth/initiate) só existe na hospedagem da Lovable e
+  // dava 404 na Vercel. O Supabase manda para o Google, volta pelo
+  // /auth/v1/callback dele e devolve para a home já com a sessão.
+  // A volta (origin + "/") precisa constar em Authentication > URL
+  // Configuration > Redirect URLs do Supabase.
   async function google() {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/` },
     });
-    if (result.error) {
-      console.error(result.error);
+    if (error) {
+      console.error(error);
       toast.error("Falha ao entrar com Google.");
       setBusy(false);
-      return;
     }
-    if (result.redirected) return;
-    navigate({ to: "/" });
   }
 
   // ---------------------------------------------------------------- código
